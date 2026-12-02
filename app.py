@@ -68,3 +68,17 @@ st.markdown(
 st.info(
     "Models are loaded from saved files in the `artifacts/` folder. "
 )
+
+def highlight_best_model(df, metric):
+    if metric not in df.columns:
+        return df
+
+    # Find the row with the highest value in the selected metric
+    best_index = df[metric].idxmax()
+
+    def bold_best(row):
+        if row.name == best_index:
+            return ["font-weight: bold"] * len(row)
+        return [""] * len(row)
+
+    return df.style.apply(bold_best, axis=1)

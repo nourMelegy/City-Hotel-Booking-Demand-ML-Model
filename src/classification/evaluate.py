@@ -3,7 +3,7 @@ import json
 
 import joblib
 import matplotlib
-matplotlib.use("Agg")  #draw to files, no pop-up windows
+matplotlib.use("Agg")  #draw to files
 import matplotlib.pyplot as plt
 import pandas as pd
 from sklearn.metrics import ConfusionMatrixDisplay
@@ -40,7 +40,7 @@ def evaluate(model_key="all"):
         for version, t in [("threshold 0.50", 0.50), ("saved threshold", meta["threshold"])]:
             rows.append({"model": meta["label"], "version": version, **metrics_row(y_test, proba, t)})
 
-        # confusion matrix picture at the saved threshold
+        #confusion matrix picture at the saved threshold
         fig, ax = plt.subplots(figsize=(4.5, 4))
         ConfusionMatrixDisplay.from_predictions(
             y_test, (proba >= meta["threshold"]).astype(int), ax=ax, colorbar=False)
@@ -63,9 +63,9 @@ def evaluate(model_key="all"):
 def show_results():
     """Print the result tables that earlier work already saved in outputs/."""
     pd.set_option("display.width", 250, "display.max_columns", 30)
-    tables = [("Baseline vs tuned (5-fold CV on train)", "classification_baseline_vs_tuned_cv.csv"),
-              ("Test results", "classification_test_results.csv"),
-              ("PCA / LDA comparison (CV)", "classification_pca_lda_comparison_cv.csv")]
+    tables = [("Baseline vs tuned (5-fold CV on train)", "Notebook_outputs/classification_baseline_vs_tuned_cv.csv"),
+              ("Test results", "Notebook_outputs/classification_test_results.csv"),
+              ("PCA / LDA comparison (CV)", "Notebook_outputs/classification_pca_lda_comparison_cv.csv")]
     for title, name in tables:
         path = OUTPUTS / name
         print(f"\n=== {title} ===")
