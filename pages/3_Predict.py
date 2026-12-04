@@ -3,16 +3,14 @@ import streamlit as st
 from src.classification.common import ARTIFACTS, DEPLOYED_MODEL, MODELS
 from src.inference.classification_predict import _load, predict_cancellation
 
-st.title("Predict")
+st.title("Predict For Cancellation & ADR")
 
 # one tab per task
-tab_class, tab_reg, tab_clu = st.tabs(
-    ["IsCanceled?-Classification", "ADR-Regression", "Clustering"])
+tab_class, tab_reg = st.tabs(
+    ["IsCanceled?-Classification", "ADR-Regression"])
 
 with tab_reg:
     st.info("Regression form goes here.")
-with tab_clu:
-    st.info("Clustering view goes here.")
 
 # ---------------- classification tab ----------------
 with tab_class:
