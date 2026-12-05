@@ -1,0 +1,39 @@
+{
+  "features": [
+    "IsRepeatedGuest",
+    "PreviousCancellations",
+    "ADR",
+    "TotalOfSpecialRequests",
+    "TotalNights",
+    "LeadTime_log",
+    "TotalGuests"
+  ],
+  "rule": "mean rank of silhouette, Davies-Bouldin, Calinski-Harabasz; s.t. min_share>=0.02, stability>=0.9, k>=3",
+  "unconstrained": {
+    "k": 2,
+    "init": "k-means++",
+    "n_init": 10,
+    "inertia": 304181.63656562794,
+    "silhouette": 0.6411477992569607,
+    "davies_bouldin": 0.8421151028872934,
+    "calinski": 11379.240012206594,
+    "min_share": 0.029233012098377417,
+    "stability": 1.0,
+    "fit_s": 0.29215455055236816,
+    "mean_rank_all": 3.8333333333333335
+  },
+  "best": {
+    "k": 6,
+    "init": "random",
+    "n_init": 10,
+    "inertia": 186357.3793464262,
+    "silhouette": 0.24913828578255084,
+    "davies_bouldin": 1.2106663201620265,
+    "calinski": 10392.411044385224,
+    "min_share": 0.029157278906412707,
+    "stability": 0.9997202147987497,
+    "fit_s": 0.4843462308247884,
+    "mean_rank_all": 14.333333333333334,
+    "mean_rank": 2.6666666666666665
+  }
+}

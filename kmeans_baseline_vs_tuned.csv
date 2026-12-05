@@ -1,0 +1,8 @@
+,"baseline (defaults, k=8)",unconstrained best,"tuned (rule, k>=3)"
+inertia,147397.7787,304181.6366,186357.3793
+silhouette,0.2403,0.6411,0.2491
+davies_bouldin,1.0328,0.8421,1.2107
+calinski,11381.5477,11379.24,10392.411
+min_share,0.0,0.0292,0.0292
+stability,0.6251,1.0,0.9997
+fit_s,0.0692,0.2922,0.4843
