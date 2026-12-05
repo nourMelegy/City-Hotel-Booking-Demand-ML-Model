@@ -1,0 +1,57 @@
+{
+  "search": {
+    "linkage x metric": [
+      [
+        "ward",
+        "euclidean"
+      ],
+      [
+        "average",
+        "euclidean"
+      ],
+      [
+        "average",
+        "cityblock"
+      ],
+      [
+        "average",
+        "cosine"
+      ],
+      [
+        "complete",
+        "euclidean"
+      ],
+      [
+        "complete",
+        "cityblock"
+      ],
+      [
+        "complete",
+        "cosine"
+      ]
+    ],
+    "k": [
+      2,
+      10
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "n_sample": 5000,
+    "rule": "max mean silhouette s.t. min cluster share >= 0.02"
+  },
+  "best": {
+    "linkage": "ward",
+    "metric": "euclidean",
+    "k": 2,
+    "silhouette": 0.6408869188651872,
+    "sil_std": 0.016955179960997522,
+    "davies_bouldin": 0.8340612880678924,
+    "calinski": 1150.5353487939158,
+    "min_share": 0.0266,
+    "cophenetic": 0.49061923102845745,
+    "fit_s": 1.0873506863911946
+  }
+}
