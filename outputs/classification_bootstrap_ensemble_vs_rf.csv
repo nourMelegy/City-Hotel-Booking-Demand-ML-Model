@@ -1,0 +1,5 @@
+metric (ensemble - RF),mean diff,95% CI low,95% CI high,ensemble better in %,CI excludes 0?
+PR-AUC,0.0044,0.0025,0.0063,100.0,YES
+ROC-AUC,0.0031,0.002,0.0042,100.0,YES
+Recall,0.003,-0.0012,0.0073,90.3,no
+Specificity,0.0036,-0.0007,0.0077,94.2,no

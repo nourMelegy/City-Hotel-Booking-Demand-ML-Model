@@ -6,9 +6,9 @@ types into the same columns the model was trained on, and applies the saved thre
 import json
 
 import pandas as pd
-
 from src.classification.common import DEPLOYED_MODEL
 from src.classification.evaluate import load_artifact
+from functools import lru_cache
 
 # the questions asked in interactive mode: key, question, default, type
 QUESTIONS = [
@@ -27,7 +27,8 @@ QUESTIONS = [
     ("has_company", "Booked through a company? (0 or 1)", 0, int),
     ("customer_type", "Customer type (Transient, Transient-Party, Contract, Group)", "Transient", str),
     ("special_requests", "Number of special requests", 0, int),
-    ("previous_bookings_not_canceled", "Previous bookings the guest did NOT cancel", 0, int),
+    ("previous_bookings_not_canceled",
+     "Previous bookings the guest did NOT cancel", 0, int),
 ]
 
 
@@ -48,6 +49,7 @@ def _set(row, column, value, columns):
     return False
 
 
+# turns the booking details into one row with the exact training columns
 def build_row(booking, meta):
     """Turn the booking details into ONE row with the exact training columns."""
     columns = meta["feature_columns"]
@@ -67,7 +69,8 @@ def build_row(booking, meta):
     row["IsZeroNights"] = int(nights == 0)
     row["total_guests"] = guests
     row["has_company"] = int(booking["has_company"] > 0)
-    row["has_prev_not_canceled"] = int(booking["previous_bookings_not_canceled"] > 0)
+    row["has_prev_not_canceled"] = int(
+        booking["previous_bookings_not_canceled"] > 0)
     row[f"month_{booking['arrival_month']}"] = 1
 
     # one-hot groups: switch on the matching column. A value the model never saw stays all zeros.
@@ -75,16 +78,20 @@ def build_row(booking, meta):
     if not _set(row, f"Meal_{booking['meal']}", 1, columns):
         notes.append(f"meal '{booking['meal']}' was not seen in training")
     if not _set(row, f"MarketSegment_{booking['market_segment']}", 1, columns):
-        notes.append(f"market segment '{booking['market_segment']}' was not seen in training")
+        notes.append(
+            f"market segment '{booking['market_segment']}' was not seen in training")
     if not _set(row, f"DepositType_{booking['deposit_type']}", 1, columns):
-        notes.append(f"deposit type '{booking['deposit_type']}' was not seen in training")
+        notes.append(
+            f"deposit type '{booking['deposit_type']}' was not seen in training")
 
     country = booking["country"].strip().upper()
     if country == "CN":                                  # the data uses CHN for China
         country = "CHN"
     if not _set(row, f"Country_{country}", 1, columns):
-        row["Country_infrequent_sklearn"] = 1          # rare countries share one column
-        notes.append(f"country '{country}' is rare, so it is grouped with other rare countries")
+        # rare countries share one column
+        row["Country_infrequent_sklearn"] = 1
+        notes.append(
+            f"country '{country}' is rare, so it is grouped with other rare countries")
 
     # Transient is the baseline: all three flags stay 0 for it
     customer = booking["customer_type"].strip()
@@ -101,12 +108,17 @@ def build_row(booking, meta):
         agent = agent[:-2]
     known = set(meta["known_agents"])
     if agent.upper() in ("", "NULL", "NONE", "NAN", "NO_AGENT"):
-        agent = next((a for a in ("No_Agent", "NULL", "nan") if a in known), "No_Agent")
+        agent = next((a for a in ("No_Agent", "NULL", "nan")
+                     if a in known), "No_Agent")
     elif agent not in known:
-        notes.append(f"agent '{agent}' is new, so the model uses the average agent")
+        notes.append(
+            f"agent '{agent}' is new, so the model uses the average agent")
     row["Agent"] = agent
 
-    return pd.DataFrame([row])[columns], notes         # columns in the training order
+    # columns in the training order
+    return pd.DataFrame([row])[columns], notes
+
+# loads the saved pipeline, gets the probability, and applies the threshold
 
 
 def predict_booking(booking, model_key=DEPLOYED_MODEL):
@@ -121,7 +133,8 @@ def predict_booking(booking, model_key=DEPLOYED_MODEL):
 def run_predict(model_key=DEPLOYED_MODEL, json_path=None):
     if json_path:
         with open(json_path) as f:
-            booking = {key: default for key, _, default, _ in QUESTIONS} | json.load(f)
+            booking = {key: default for key, _,
+                       default, _ in QUESTIONS} | json.load(f)
     else:
         print("Enter the booking details (press Enter to keep the value in brackets).\n")
         booking = ask_user()
@@ -129,8 +142,37 @@ def run_predict(model_key=DEPLOYED_MODEL, json_path=None):
 
     print("\n--- Prediction ---")
     print("Model:", result["model"])
-    print(f"Probability of cancellation: {result['probability_of_cancel']:.1%}")
+    print(
+        f"Probability of cancellation: {result['probability_of_cancel']:.1%}")
     print(f"Decision threshold: {result['threshold']:.2f}")
-    print("Result:", "WILL LIKELY BE CANCELED (1)" if result["prediction"] else "will likely NOT be canceled (0)")
+    print("Result:",
+          "WILL LIKELY BE CANCELED (1)" if result["prediction"] else "will likely NOT be canceled (0)")
     for n in result["notes"]:
         print("Note:", n)
+
+
+#FOR STREAMLIT: load the model once, not on every click        
+
+@lru_cache(maxsize=None)        
+def _load(model_key):
+    return load_artifact(model_key)
+
+
+def predict_cancellation(booking_dict, model_key=DEPLOYED_MODEL):
+    """Used by the Streamlit page. Returns a dictionary with the result."""
+    # fill any missing fields with the defaults from QUESTIONS
+    booking = {key: default for key, _, default, _ in QUESTIONS} | dict(booking_dict)
+
+    pipe, meta = _load(model_key)
+    row, notes = build_row(booking, meta)
+    proba = float(pipe.predict_proba(row)[0, 1])
+    will_cancel = proba >= meta["threshold"]
+
+    return {
+        "model": meta["label"],
+        "probability": round(proba, 4),
+        "threshold": meta["threshold"],
+        "will_cancel": bool(will_cancel),
+        "label": "Will cancel" if will_cancel else "Will not cancel",
+        "notes": notes,
+    }

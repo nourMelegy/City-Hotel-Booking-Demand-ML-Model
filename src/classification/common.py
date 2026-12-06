@@ -21,7 +21,7 @@ from xgboost import XGBClassifier
 # -------------------settings-------------------------------------------------------------
 SEED = 42
 TARGET = "IsCanceled"
-DEPLOYED_MODEL = "random_forest"      #the model used by default unless --model is given
+DEPLOYED_MODEL = "ensemble"      #the model used by default unless --model is given
 
 ROOT = Path(__file__).resolve().parents[2]          # project root (folder with main.py)
 DATA_DIR = ROOT / "src" / "data" / "classificationdata" #Folder containing the datasets

@@ -1,0 +1,6 @@
+model,pr_auc,threshold,recall,specificity,precision,f1
+Calibrated RF + XGB,0.7548,0.21,0.8544,0.7187,0.5682,0.6825
+Calibrated XGB,0.7527,0.2,0.8578,0.71,0.5617,0.6789
+Calibrated RF,0.7498,0.2,0.8647,0.6976,0.5533,0.6748
+Original RF,0.7496,0.27,0.8603,0.7044,0.5577,0.6767
+Original XGB,0.7486,0.23,0.8709,0.6852,0.5451,0.6705
