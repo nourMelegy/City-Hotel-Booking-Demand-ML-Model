@@ -1,0 +1,109 @@
+{
+  "metric": "RMSE (neg_root_mean_squared_error), mean over 5-fold KFold (shuffle=True, random_state=42)",
+  "models": {
+    "KNN": {
+      "search_method": "GridSearchCV",
+      "n_iter": null,
+      "search_space": {
+        "n_neighbors": [
+          3,
+          5,
+          7,
+          9,
+          11,
+          15,
+          20
+        ],
+        "weights": [
+          "uniform",
+          "distance"
+        ],
+        "p": [
+          1,
+          2
+        ]
+      },
+      "best_params": {
+        "n_neighbors": 11,
+        "p": 1,
+        "weights": "distance"
+      },
+      "best_cv_rmse": 19.747282940252838
+    },
+    "Decision Tree": {
+      "search_method": "GridSearchCV",
+      "n_iter": null,
+      "search_space": {
+        "max_depth": [
+          null,
+          10,
+          20,
+          30
+        ],
+        "min_samples_split": [
+          2,
+          10,
+          20
+        ],
+        "min_samples_leaf": [
+          1,
+          2,
+          5
+        ],
+        "max_features": [
+          null,
+          "sqrt"
+        ]
+      },
+      "best_params": {
+        "max_depth": 20,
+        "max_features": null,
+        "min_samples_leaf": 5,
+        "min_samples_split": 20
+      },
+      "best_cv_rmse": 19.908890973459997
+    },
+    "Random Forest": {
+      "search_method": "RandomizedSearchCV",
+      "n_iter": 30,
+      "search_space": {
+        "n_estimators": [
+          100,
+          200,
+          300,
+          400
+        ],
+        "max_depth": [
+          null,
+          10,
+          20,
+          30,
+          40
+        ],
+        "min_samples_split": [
+          2,
+          5,
+          10
+        ],
+        "min_samples_leaf": [
+          1,
+          2,
+          4
+        ],
+        "max_features": [
+          "sqrt",
+          0.5,
+          1.0
+        ]
+      },
+      "best_params": {
+        "n_estimators": 400,
+        "min_samples_split": 10,
+        "min_samples_leaf": 1,
+        "max_features": 0.5,
+        "max_depth": 40
+      },
+      "best_cv_rmse": 17.507061801507547
+    }
+  }
+}

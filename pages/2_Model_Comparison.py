@@ -14,8 +14,7 @@ st.title("Model Comparison")
 tab_class, tab_reg = st.tabs(
     ["Classification", "Regression"])
 
-with tab_reg:
-    st.info("Regression results go here.")
+
 
 
 # ---------- helpers ----------
@@ -144,3 +143,67 @@ with tab_class:
     show_table("PCA / LDA on the test file",
                "Notebook_outputs/classification_pca_lda_test_results.csv",
                metric="pr_auc")
+
+
+
+# ---------- regression tab ----------
+REG = "regression"   # folder inside outputs/
+
+
+def show_pic(container, name):
+    p = OUTPUTS / REG / name
+    if p.exists():
+        container.image(str(p), use_container_width=True)
+    else:
+        container.info(f"{name} was not generated.")
+
+
+with tab_reg:
+    # 1) chosen model
+    st.subheader("Chosen model")
+    selected = OUTPUTS / REG / "selected_model.txt"
+    if selected.exists():
+        st.success(selected.read_text(encoding="utf-8").replace("\n", "  \n"))
+    else:
+        st.warning(f"File not found: outputs/{REG}/selected_model.txt")
+    st.write(
+        "- Predicts the **ADR** (average daily rate) of a booking.\n"
+        "- Compared three models with 5-fold cross-validation: KNN, Decision Tree "
+        "and Random Forest, each untuned and tuned, scored by **RMSE**.\n"
+        "- The winner was chosen by cross-validated RMSE, not test RMSE, so the test "
+        "file stays an unbiased final check."
+    )
+
+    # 2) tables
+    show_table("Baseline vs tuned", f"{REG}/model_comparison.csv",
+               "cv_* = 5-fold cross-validation on train. test_* = held-out test file. "
+               "MAE and RMSE: lower is better. R2: higher is better.")
+
+    table = read_csv(f"{REG}/model_comparison.csv")
+    if table is not None:
+        st.subheader("Cross-validated RMSE")
+        st.bar_chart(table.pivot(index="model", columns="config", values="cv_rmse"))
+
+    # 3) best settings
+    st.subheader("Hyperparameter search")
+    params_path = OUTPUTS / REG / "best_params.json"
+    if params_path.exists():
+        with open(params_path) as f:
+            info = json.load(f)
+        st.write("Metric:", info["metric"])
+        for name, s in info["models"].items():
+            with st.expander(
+                    f"{name}: best CV RMSE {s['best_cv_rmse']:.3f} ({s['search_method']})"):
+                st.write("Search space:")
+                st.json(s["search_space"])
+                st.write("Best settings:")
+                st.json(s["best_params"])
+    else:
+        st.warning(f"File not found: outputs/{REG}/best_params.json")
+
+    # 4) figures
+    st.subheader("Selected model on the test file")
+    c1, c2 = st.columns(2)
+    show_pic(c1, "predicted_vs_actual.png")
+    show_pic(c2, "feature_importance.png")
+    show_pic(st.container(), "residuals.png")
