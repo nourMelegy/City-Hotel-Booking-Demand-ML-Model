@@ -91,3 +91,20 @@ def show_results():
                 f"\n=== Tuning: {key} === best CV PR-AUC {s['best_cv_pr_auc']:.4f}")
             print("search space:", s["search_space"])
             print("best settings:", s["best_params"])
+
+
+def trained_models():
+    """Model keys that have saved files. The ensemble comes first."""
+    keys = [k for k in MODELS if (
+        ARTIFACTS / f"classification_{k}.joblib").exists()]
+    if (ARTIFACTS / "classification_ensemble_meta.json").exists():
+        keys.insert(0, "ensemble")
+    return keys
+
+
+def model_label(key):
+    """A readable name for a model key (the ensemble is not inside MODELS)."""
+    if key == "ensemble":
+        from .ensemble import LABEL
+        return LABEL
+    return MODELS[key]["label"]
