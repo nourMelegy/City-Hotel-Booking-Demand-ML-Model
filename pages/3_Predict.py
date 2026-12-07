@@ -1,6 +1,7 @@
 import streamlit as st
 
-from src.classification.common import ARTIFACTS, DEPLOYED_MODEL, MODELS
+from src.classification.common import DEPLOYED_MODEL
+from src.classification.evaluate import model_label, trained_models
 from src.inference.classification_predict import _load, predict_cancellation
 
 # regression helpers: if the regression files are missing, only the regression tab
@@ -14,6 +15,10 @@ except Exception as e:
 
 st.title("Predict For Cancellation & ADR")
 
+# one tab per task
+tab_class, tab_reg = st.tabs(
+    ["IsCanceled?-Classification", "ADR-Regression"])
+
 # ---------------- classification tab ----------------
 with tab_class:
     st.subheader("Will this booking be canceled?")
@@ -21,17 +26,17 @@ with tab_class:
 
     # the agent list comes from the saved model, so we only offer agents it knows
     # only offer models that were trained (their .joblib file exists)
-    trained = [k for k in MODELS if (
-        ARTIFACTS / f"classification_{k}.joblib").exists()]
+    trained = trained_models()
     if not trained:
         st.error("No trained model found. Run: "
-                 "python main.py train --task classification --model random_forest")
+                 "python main.py train --task classification --model ensemble")
         st.stop()
 
     default_i = trained.index(
         DEPLOYED_MODEL) if DEPLOYED_MODEL in trained else 0
-    model_key = st.selectbox("Model", trained, index=default_i,
-                             format_func=lambda k: MODELS[k]["label"])
+    model_key = st.selectbox(
+        "Model", trained, index=default_i, format_func=model_label)
+    
     _, meta = _load(model_key)
     agents = meta["known_agents"]
     agent_default = agents.index("9") if "9" in agents else 0
@@ -111,6 +116,8 @@ with tab_class:
             for note in result["notes"]:
                 st.warning(note)
 # ---------------- regression tab ----------------
+
+
 def regression_tab():
     st.subheader("What ADR (average daily rate) will this booking have?")
     st.write("Fill in the booking details known when the booking is made.")
@@ -211,10 +218,5 @@ def regression_tab():
                     f"RMSE {error['rmse']:.1f}")
 
 
-# one tab per task
-tab_class, tab_reg = st.tabs(
-    ["IsCanceled?-Classification", "ADR-Regression"])
-
 with tab_reg:
     regression_tab()
-

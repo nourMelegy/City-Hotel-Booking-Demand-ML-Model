@@ -6,15 +6,13 @@ import streamlit as st
 from sklearn.metrics import precision_recall_curve, roc_curve
 
 from app import highlight_best_model
-from src.classification.common import ARTIFACTS, DEPLOYED_MODEL, MODELS, OUTPUTS, load_data
-from src.classification.evaluate import load_artifact
+from src.classification.common import DEPLOYED_MODEL, MODELS, OUTPUTS, load_data
+from src.classification.evaluate import load_artifact, model_label, trained_models
 
 st.title("Model Comparison")
 
 tab_class, tab_reg = st.tabs(
     ["Classification", "Regression"])
-
-
 
 
 # ---------- helpers ----------
@@ -57,18 +55,7 @@ def curve_data(model_key):
 with tab_class:
     # 1) chosen model
     st.subheader("Chosen model")
-    st.success(f"Deployed model: **{MODELS[DEPLOYED_MODEL]['label']}**")
-    st.write(
-        "- Predicted cancellation **when the booking is created**, so only information "
-        "known at that moment is used.\n"
-        "- Screened 8 models with 5-fold cross-validation and kept the best 3: "
-        "Random Forest, XGBoost and MLP.\n"
-        "- Each one was tuned with RandomizedSearchCV, scored by **PR-AUC** "
-        "- Random Forest was chosen because it had the best PR-AUC and the best balance "
-        "between recall and specificity on the test file.\n"
-        "- The default cut-off 0.5 missed many cancellations, so we picked a lower "
-        "threshold."
-    )
+    st.success(f"Deployed model: **{model_label(DEPLOYED_MODEL)}**")
 
     # 2) tables
     show_table("Baseline vs tuned (5-fold CV on train)",
@@ -79,6 +66,22 @@ with tab_class:
                metric="pr_auc")
     show_table("Test results at threshold 0.50 and at the saved threshold",
                "classification_evaluate_results.csv",  metric="recall")
+    show_table("Ensemble experiments (CV, train file)", "classification_ensemble_cv.csv",
+               "Votes and stacking built from out-of-fold probabilities.", metric="pr_auc")
+    show_table("Weighted voting (CV, train file)", "classification_weighted_voting.csv",
+               metric="pr_auc")
+    show_table("Best models on the test file", "classification_best_models_test.csv",
+               "Thresholds were chosen on the train file only. Sorted by CV PR-AUC.",
+               metric="test_pr_auc")
+    show_table("Bootstrap: ensemble vs Random Forest (test file)",
+               "classification_bootstrap_ensemble_vs_rf.csv",
+               "1,000 paired resamples. If the 95% interval excludes 0, the gain is not chance.")
+
+    if "ensemble" in trained_models():
+        with st.expander("Deployed ensemble: weights and threshold"):
+            _, ens_meta = load_artifact("ensemble")
+            st.json({"weights": ens_meta["weights"], "threshold": ens_meta["threshold"],
+                     "extra_trees_params": ens_meta["extra_trees_params"]})
 
     # 3) best settings
     st.subheader("Hyperparameter search")
@@ -97,7 +100,8 @@ with tab_class:
 
     # 4) confusion matrices
     st.subheader("Confusion matrices (test file)")
-    pics = [OUTPUTS / f"classification_confusion_{k}.png" for k in MODELS]
+    pics = [
+        OUTPUTS / f"classification_confusion_{k}.png" for k in list(MODELS) + ["ensemble"]]
     pics = [p for p in pics if p.exists()]
     if pics:
         cols = st.columns(len(pics))
@@ -109,8 +113,7 @@ with tab_class:
 
     # 5) ROC and PR curves, drawn live from the saved models
     st.subheader("ROC and PR curves (test file)")
-    trained = [k for k in MODELS if (
-        ARTIFACTS / f"classification_{k}.joblib").exists()]
+    trained = trained_models()
     if not trained:
         st.warning(
             "Train the models first (see the commands at the top of this answer).")
@@ -121,8 +124,8 @@ with tab_class:
             y_true, proba = curve_data(key)
             fpr, tpr, _ = roc_curve(y_true, proba)
             prec, rec, _ = precision_recall_curve(y_true, proba)
-            ax_roc.plot(fpr, tpr, label=MODELS[key]["label"])
-            ax_pr.plot(rec, prec, label=MODELS[key]["label"])
+            ax_roc.plot(fpr, tpr, label=model_label(key))
+            ax_pr.plot(rec, prec, label=model_label(key))
         ax_roc.plot([0, 1], [0, 1], "k--", label="Random guess")
         ax_roc.set(xlabel="False positive rate",
                    ylabel="True positive rate", title="ROC curve")
@@ -143,7 +146,6 @@ with tab_class:
     show_table("PCA / LDA on the test file",
                "Notebook_outputs/classification_pca_lda_test_results.csv",
                metric="pr_auc")
-
 
 
 # ---------- regression tab ----------
@@ -182,7 +184,8 @@ with tab_reg:
     table = read_csv(f"{REG}/model_comparison.csv")
     if table is not None:
         st.subheader("Cross-validated RMSE")
-        st.bar_chart(table.pivot(index="model", columns="config", values="cv_rmse"))
+        st.bar_chart(table.pivot(
+            index="model", columns="config", values="cv_rmse"))
 
     # 3) best settings
     st.subheader("Hyperparameter search")
