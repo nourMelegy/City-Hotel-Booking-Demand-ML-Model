@@ -10,7 +10,7 @@ import joblib
 import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
-from sklearn.ensemble import RandomForestRegressor
+from sklearn.ensemble import HistGradientBoostingRegressor, RandomForestRegressor
 from sklearn.metrics import mean_squared_error
 from sklearn.neighbors import KNeighborsRegressor
 from sklearn.pipeline import Pipeline
@@ -33,7 +33,8 @@ SCALED_COLUMNS = ["Agent_te", "log_lead", "TotalNights", "Adults", "Children",
                   "TotalOfSpecialRequests", "ReservedRoomType", "market_segment_tier"]
 ESTIMATORS = {"KNN": KNeighborsRegressor,
               "Decision Tree": DecisionTreeRegressor,
-              "Random Forest": RandomForestRegressor}
+              "Random Forest": RandomForestRegressor,
+              "Hist Gradient Boosting": HistGradientBoostingRegressor}
 
 # ---- 1. which model won + its best settings (read from files we already made) ----
 comparison = pd.read_csv(OUT_DIR / "model_comparison.csv")
@@ -46,6 +47,8 @@ if best_name == "Random Forest":
     params["n_estimators"] = min(params.get("n_estimators", 100), MAX_TREES)
     params.update(random_state=42, n_jobs=-1)
 elif best_name == "Decision Tree":
+    params["random_state"] = 42
+elif best_name == "Hist Gradient Boosting":
     params["random_state"] = 42
 print("Selected model:", best_name, params)
 
