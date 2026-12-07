@@ -1,3 +1,4 @@
 Selected model: Hist Gradient Boosting (tuned).
 Reason: lowest cross-validated RMSE of the 4 tuned models (16.29, R2 0.844); tuning improved it from 17.31.
+The gap to the runner-up, Random Forest, is 0.013 RMSE, within the fold-to-fold variation (0.370), so the top models are effectively tied. The winner was chosen by the rule fixed in advance (lowest CV RMSE), not by test results.
 Held-out test: RMSE 15.89, MAE 9.57, R2 0.854.
