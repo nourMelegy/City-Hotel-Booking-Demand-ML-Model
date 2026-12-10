@@ -170,8 +170,10 @@ with tab_reg:
         st.warning(f"File not found: outputs/{REG}/selected_model.txt")
     st.write(
         "- Predicts the **ADR** (average daily rate) of a booking.\n"
-        "- Compared three models with 5-fold cross-validation: KNN, Decision Tree "
-        "and Random Forest, each untuned and tuned, scored by **RMSE**.\n"
+        "- Compared four models with 5-fold cross-validation: KNN, Decision Tree, "
+        "Random Forest and Hist Gradient Boosting, each untuned and tuned, "
+        "scored by **RMSE**.\n"
+        "- Uses 33 features, including ArrivalDateWeekNumber.\n"
         "- The winner was chosen by cross-validated RMSE, not test RMSE, so the test "
         "file stays an unbiased final check."
     )

@@ -19,6 +19,118 @@ st.title("Predict For Cancellation & ADR")
 tab_class, tab_reg = st.tabs(
     ["IsCanceled?-Classification", "ADR-Regression"])
 
+
+# ---------------- regression tab ----------------
+
+
+def regression_tab():
+    st.subheader("What ADR (average daily rate) will this booking have?")
+    st.write("Fill in the booking details known when the booking is made.")
+
+    if REGRESSION_IMPORT_ERROR is not None:
+        st.error("The regression code could not be loaded: "
+                 f"{REGRESSION_IMPORT_ERROR}")
+        return
+
+    try:
+        spec = load_input_spec()
+    except FileNotFoundError:
+        st.error("Regression model files not found. Run: "
+                 "python -m src.regression.build_pipeline")
+        return
+
+    def choose(label, field, default):
+        options = spec[field]["values"]
+        i = options.index(default) if default in options else 0
+        return st.selectbox(label, options, index=i)
+
+    years = list(range(spec["ArrivalDateYear"]["min"],
+                       spec["ArrivalDateYear"]["max"] + 1))
+
+    with st.form("regression_form"):
+        col1, col2 = st.columns(2)
+
+        with col1:
+            lead_time = st.number_input(
+                "Days between booking and arrival",
+                spec["LeadTime"]["min"], spec["LeadTime"]["max"], 60)
+            year = st.selectbox("Arrival year", years, index=len(years) - 1)
+            month = st.selectbox(
+                "Arrival month", spec["ArrivalDateMonth"]["values"], index=6)
+            week_number = st.number_input(
+                "Arrival week number",
+                spec["ArrivalDateWeekNumber"]["min"],
+                spec["ArrivalDateWeekNumber"]["max"], 28)
+            weekend_nights = st.number_input(
+                "Weekend nights (Sat/Sun)",
+                0, spec["StaysInWeekendNights"]["max"], 1)
+            week_nights = st.number_input(
+                "Week nights (Mon-Fri)",
+                0, spec["StaysInWeekNights"]["max"], 2)
+            adults = st.number_input("Adults", 1, spec["Adults"]["max"], 2)
+            children = st.number_input(
+                "Children", 0, spec["Children"]["max"], 0)
+            special_requests = st.slider(
+                "Special requests", 0, spec["TotalOfSpecialRequests"]["max"], 0)
+
+        with col2:
+            meal = choose("Meal", "Meal", "BB")
+            country = choose("Country", "Country", "PRT")
+            segment = choose("Market segment", "MarketSegment", "Online TA")
+            room = choose("Reserved room type", "ReservedRoomType", "A")
+            deposit = choose("Deposit type", "DepositType", "No Deposit")
+            customer = choose("Customer type", "CustomerType", "Transient")
+            agent = choose("Agent ID", "Agent", "9")
+            parking = st.checkbox("Needs a parking space")
+            prev_cancel = st.number_input(
+                "Previous bookings the guest canceled",
+                0, spec["PreviousCancellations"]["max"], 0)
+            prev_ok = st.number_input(
+                "Previous bookings the guest did NOT cancel",
+                0, spec["PreviousBookingsNotCanceled"]["max"], 0)
+
+        submitted = st.form_submit_button("Predict")
+
+    if submitted:
+        booking = {
+            "LeadTime": int(lead_time),
+            "ArrivalDateYear": int(year),
+            "ArrivalDateMonth": month,
+            "ArrivalDateWeekNumber": int(week_number),
+            "StaysInWeekendNights": int(weekend_nights),
+            "StaysInWeekNights": int(week_nights),
+            "Adults": int(adults),
+            "Children": int(children),
+            "Meal": meal,
+            "Country": country,
+            "MarketSegment": segment,
+            "ReservedRoomType": room,
+            "DepositType": deposit,
+            "Agent": agent,
+            "CustomerType": customer,
+            "RequiredCarParkingSpaces": int(parking),
+            "TotalOfSpecialRequests": int(special_requests),
+            "PreviousCancellations": int(prev_cancel),
+            "PreviousBookingsNotCanceled": int(prev_ok),
+        }
+        try:
+            result = predict_adr(booking)
+        except ValueError as e:
+            st.error(str(e))
+        else:
+            st.metric("Predicted ADR (average daily rate per night)",
+                      f"{result['adr']:.2f}")
+            error = model_error()
+            if error:
+                st.caption(
+                    f"Model: {error['model']} | on unseen bookings the prediction "
+                    f"is typically off by about {error['mae']:.1f} (MAE), "
+                    f"RMSE {error['rmse']:.1f}")
+
+
+with tab_reg:
+    regression_tab()
+
 # ---------------- classification tab ----------------
 with tab_class:
     st.subheader("Will this booking be canceled?")
@@ -115,108 +227,4 @@ with tab_class:
                 f"Model: {result['model']} | decision threshold: {result['threshold']:.2f}")
             for note in result["notes"]:
                 st.warning(note)
-# ---------------- regression tab ----------------
 
-
-def regression_tab():
-    st.subheader("What ADR (average daily rate) will this booking have?")
-    st.write("Fill in the booking details known when the booking is made.")
-
-    if REGRESSION_IMPORT_ERROR is not None:
-        st.error("The regression code could not be loaded: "
-                 f"{REGRESSION_IMPORT_ERROR}")
-        return
-
-    try:
-        spec = load_input_spec()
-    except FileNotFoundError:
-        st.error("Regression model files not found. Run: "
-                 "python -m src.regression.build_pipeline")
-        return
-
-    def choose(label, field, default):
-        options = spec[field]["values"]
-        i = options.index(default) if default in options else 0
-        return st.selectbox(label, options, index=i)
-
-    years = list(range(spec["ArrivalDateYear"]["min"],
-                       spec["ArrivalDateYear"]["max"] + 1))
-
-    with st.form("regression_form"):
-        col1, col2 = st.columns(2)
-
-        with col1:
-            lead_time = st.number_input(
-                "Days between booking and arrival",
-                spec["LeadTime"]["min"], spec["LeadTime"]["max"], 60)
-            year = st.selectbox("Arrival year", years, index=len(years) - 1)
-            month = st.selectbox(
-                "Arrival month", spec["ArrivalDateMonth"]["values"], index=6)
-            weekend_nights = st.number_input(
-                "Weekend nights (Sat/Sun)",
-                0, spec["StaysInWeekendNights"]["max"], 1)
-            week_nights = st.number_input(
-                "Week nights (Mon-Fri)",
-                0, spec["StaysInWeekNights"]["max"], 2)
-            adults = st.number_input("Adults", 1, spec["Adults"]["max"], 2)
-            children = st.number_input(
-                "Children", 0, spec["Children"]["max"], 0)
-            special_requests = st.slider(
-                "Special requests", 0, spec["TotalOfSpecialRequests"]["max"], 0)
-
-        with col2:
-            meal = choose("Meal", "Meal", "BB")
-            country = choose("Country", "Country", "PRT")
-            segment = choose("Market segment", "MarketSegment", "Online TA")
-            room = choose("Reserved room type", "ReservedRoomType", "A")
-            deposit = choose("Deposit type", "DepositType", "No Deposit")
-            customer = choose("Customer type", "CustomerType", "Transient")
-            agent = choose("Agent ID", "Agent", "9.0")
-            parking = st.checkbox("Needs a parking space")
-            prev_cancel = st.number_input(
-                "Previous bookings the guest canceled",
-                0, spec["PreviousCancellations"]["max"], 0)
-            prev_ok = st.number_input(
-                "Previous bookings the guest did NOT cancel",
-                0, spec["PreviousBookingsNotCanceled"]["max"], 0)
-
-        submitted = st.form_submit_button("Predict")
-
-    if submitted:
-        booking = {
-            "LeadTime": int(lead_time),
-            "ArrivalDateYear": int(year),
-            "ArrivalDateMonth": month,
-            "StaysInWeekendNights": int(weekend_nights),
-            "StaysInWeekNights": int(week_nights),
-            "Adults": int(adults),
-            "Children": int(children),
-            "Meal": meal,
-            "Country": country,
-            "MarketSegment": segment,
-            "ReservedRoomType": room,
-            "DepositType": deposit,
-            "Agent": agent,
-            "CustomerType": customer,
-            "RequiredCarParkingSpaces": int(parking),
-            "TotalOfSpecialRequests": int(special_requests),
-            "PreviousCancellations": int(prev_cancel),
-            "PreviousBookingsNotCanceled": int(prev_ok),
-        }
-        try:
-            result = predict_adr(booking)
-        except ValueError as e:
-            st.error(str(e))
-        else:
-            st.metric("Predicted ADR (average daily rate per night)",
-                      f"{result['adr']:.2f}")
-            error = model_error()
-            if error:
-                st.caption(
-                    f"Model: {error['model']} | on unseen bookings the prediction "
-                    f"is typically off by about {error['mae']:.1f} (MAE), "
-                    f"RMSE {error['rmse']:.1f}")
-
-
-with tab_reg:
-    regression_tab()

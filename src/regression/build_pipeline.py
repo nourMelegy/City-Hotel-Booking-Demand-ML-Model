@@ -28,9 +28,12 @@ ARTIFACTS_DIR = ROOT / "artifacts"
 ARTIFACTS_DIR.mkdir(exist_ok=True)
 
 MAX_TREES = 150   # keeps the file small enough for GitHub
-# columns the notebook standardised (only KNN is sensitive to this)
+# columns the notebook standardised (only KNN is sensitive to this).
+# Matches the final preprocessing file regpreprocessingrep.py, whose
+# scaled list is these 8 plus ArrivalDateWeekNumber.
 SCALED_COLUMNS = ["Agent_te", "log_lead", "TotalNights", "Adults", "Children",
-                  "TotalOfSpecialRequests", "ReservedRoomType", "market_segment_tier"]
+                  "TotalOfSpecialRequests", "ReservedRoomType", "market_segment_tier",
+                  "ArrivalDateWeekNumber"]
 ESTIMATORS = {"KNN": KNeighborsRegressor,
               "Decision Tree": DecisionTreeRegressor,
               "Random Forest": RandomForestRegressor,
@@ -57,8 +60,12 @@ X_train, X_test, y_train, y_test = load_raw_split()
 print(f"Raw rows: train {len(X_train)}, test {len(X_test)}")
 
 # ---- 3. check: do our rules reproduce the cleaned CSVs in data/? ----
-# looks for the scaled files first (what the notebook trained on), then the unscaled ones
-candidates = [("scaled", "train_scaled_cleanedREGn.csv", "test_scaled_cleanedREGn.csv"),
+# Check the REGpreprocessingReport files FIRST: they are what
+# regression_models.py actually trained on (unscaled, 33 features
+# including ArrivalDateWeekNumber). The scaled files are older and have
+# only 32 features (no WeekNumber), so they are a fallback, not the truth.
+candidates = [("report", "REGpreprocessingReport_train.csv", "REGpreprocessingReport_test.csv"),
+              ("scaled", "train_scaled_cleanedREGn.csv", "test_scaled_cleanedREGn.csv"),
               ("unscaled", "train_cleanedREGn.csv", "test_cleanedREGn.csv")]
 chosen = next(((kind, DATA_DIR / tr, DATA_DIR / te) for kind, tr, te in candidates
                if (DATA_DIR / tr).exists() and (DATA_DIR / te).exists()), None)
@@ -84,6 +91,19 @@ else:
     for label, F, y, csv_path in [("train", F_train, y_train, train_csv),
                                   ("test", F_test, y_test, test_csv)]:
         csv = pd.read_csv(csv_path)
+        # Raw H2 values have trailing spaces, so the one-hot column names
+        # in the CSVs do too ("Meal_BB       ", "DepositType_Non Refund     ").
+        # FEATURE_COLUMNS uses clean names, so strip the CSV headers first
+        # or csv[FEATURE_COLUMNS] raises KeyError on the 6 Meal/Deposit columns.
+        csv.columns = csv.columns.str.strip()
+        # The scaled fallback files have only 32 features (no WeekNumber),
+        # so they cannot verify a 33-feature pipeline. Report that instead
+        # of crashing with a KeyError on csv[FEATURE_COLUMNS].
+        missing_cols = [c for c in FEATURE_COLUMNS if c not in csv.columns]
+        if missing_cols:
+            print(f"MISMATCH {label}: {csv_path.name} is missing columns: {missing_cols}")
+            ok = False
+            continue
         if len(csv) != len(F):
             print(f"MISMATCH {label}: {len(F)} rows here vs {len(csv)} in {csv_path.name}")
             ok = False
@@ -148,6 +168,12 @@ for col in RAW_COLUMNS:
                      "values": sorted(s.astype(str).unique().tolist())}
 spec["ArrivalDateMonth"] = {"type": "category", "values": MONTHS}
 spec["Meal"] = {"type": "category", "values": MEALS}
+# KEEP decision (Dec 9): WeekNumber is a model feature (33 features total),
+# so the form must offer it. It is built from RAW_COLUMNS above, but check
+# explicitly so a missing/broken spec fails loudly here, not in Streamlit.
+assert spec["ArrivalDateWeekNumber"]["type"] == "int", spec["ArrivalDateWeekNumber"]
+assert spec["ArrivalDateWeekNumber"]["min"] == 1, spec["ArrivalDateWeekNumber"]
+assert spec["ArrivalDateWeekNumber"]["max"] == 53, spec["ArrivalDateWeekNumber"]
 spec["ReservedRoomType"] = {"type": "category", "values": sorted(ROOM_TIER)}
 spec["MarketSegment"]["values"] = [v for v in spec["MarketSegment"]["values"]
                                    if v != "Undefined"]
@@ -160,3 +186,6 @@ spec["Agent"] = {"type": "category", "values": agents}
 inputs_path = ARTIFACTS_DIR / "regression_inputs.json"
 inputs_path.write_text(json.dumps(spec, indent=2), encoding="utf-8")
 print(f"Saved {inputs_path.name} with {len(spec)} input fields")
+
+
+##python -m src.regression.build_pipeline

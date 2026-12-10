@@ -1,4 +1,4 @@
-"""Raw booking columns -> the 32 features the regression model was trained on.
+"""Raw booking columns -> the 33 features the regression model was trained on.
 
 Same rules as the preprocessing notebook, written as a scikit-learn
 transformer so it can live INSIDE the saved pipeline.
@@ -20,9 +20,10 @@ SEGMENT_TIER = {"Complementary": 0, "Corporate": 1, "Groups": 1,
                 "Offline TA/TO": 2, "Aviation": 2, "Direct": 3, "Online TA": 3}
 ROOM_TIER = {"A": 0, "B": 0, "C": 0, "D": 1, "E": 2, "F": 2, "G": 3}
 
-# the 18 raw columns the Streamlit form must collect
+# the 19 raw columns the Streamlit form must collect
 RAW_COLUMNS = [
     "LeadTime", "ArrivalDateYear", "ArrivalDateMonth",
+    "ArrivalDateWeekNumber",
     "StaysInWeekendNights", "StaysInWeekNights", "Adults", "Children",
     "Meal", "Country", "MarketSegment", "ReservedRoomType", "DepositType",
     "Agent", "CustomerType", "RequiredCarParkingSpaces",
@@ -30,7 +31,11 @@ RAW_COLUMNS = [
     "PreviousBookingsNotCanceled",
 ]
 
-# the 32 model features (April and the year 2015 are the dropped baselines)
+# the 33 model features (April and the year 2015 are the dropped baselines).
+# ArrivalDateWeekNumber is kept (Dec 9 decision): the preprocessing notebook
+# dropped it, but the REGpreprocessingReport files the models were trained
+# on keep it, so the pipeline must use it too. It is appended at the end
+# to minimise reordering of the original 32 features.
 FEATURE_COLUMNS = (
     ["Adults", "Children", "ReservedRoomType", "TotalOfSpecialRequests",
      "log_lead", "TotalNights", "ArrivalYear_2016", "ArrivalYear_2017"]
@@ -39,12 +44,12 @@ FEATURE_COLUMNS = (
     + ["is_local", "market_segment_tier", "has_previous_cancellations",
        "has_previous_bookings_not_canceled", "DepositType_Non Refund",
        "DepositType_Refundable", "Agent_te", "is_group_or_party",
-       "requirePark"]
+       "requirePark", "ArrivalDateWeekNumber"]
 )
 
 
 class RegressionFeatures(BaseEstimator, TransformerMixin):
-    """Raw booking columns in, the 32 model features out."""
+    """Raw booking columns in, the 33 model features out."""
 
     def __init__(self, random_state=42):
         self.random_state = random_state
@@ -68,6 +73,13 @@ class RegressionFeatures(BaseEstimator, TransformerMixin):
         out["TotalOfSpecialRequests"] = X["TotalOfSpecialRequests"]
         out["log_lead"] = np.log1p(X["LeadTime"].astype(float))
         out["TotalNights"] = X["StaysInWeekendNights"] + X["StaysInWeekNights"]
+        # TotalNights is weekend nights + week nights. The two column
+        # names look almost identical: StaysInWeekendNights vs
+        # StaysInWeekNights. Do not "fix" this to weekend + weekend.
+        # WeekNumber is passed through as-is (1-53, KEEP decision Dec 9).
+        out["ArrivalDateWeekNumber"] = (
+            pd.to_numeric(X["ArrivalDateWeekNumber"], errors="coerce")
+            .fillna(0).astype(int))
         for year in (2016, 2017):
             out[f"ArrivalYear_{year}"] = (X["ArrivalDateYear"] == year).astype(int)
         for month in MONTHS:
@@ -83,8 +95,12 @@ class RegressionFeatures(BaseEstimator, TransformerMixin):
         out["has_previous_cancellations"] = (X["PreviousCancellations"] > 0).astype(int)
         out["has_previous_bookings_not_canceled"] = (
             X["PreviousBookingsNotCanceled"] > 0).astype(int)
-        out["DepositType_Non Refund"] = (X["DepositType"] == "Non Refund").astype(int)
-        out["DepositType_Refundable"] = (X["DepositType"] == "Refundable").astype(int)
+        # DepositType values in H2.csv have trailing spaces
+        # ("Non Refund     "), so strip before comparing. Without the
+        # strip, both features were always 0 (exact match found 0 rows).
+        deposit = X["DepositType"].astype(str).str.strip()
+        out["DepositType_Non Refund"] = (deposit == "Non Refund").astype(int)
+        out["DepositType_Refundable"] = (deposit == "Refundable").astype(int)
         ct = X["CustomerType"].astype(str).str.strip().str.lower()
         out["is_group_or_party"] = (
             ct.isin({"group", "transient-party", "transient party", "party"})
@@ -122,14 +138,19 @@ def load_raw_split(data_path=DATA_PATH):
     X_train, X_test, y_train, y_test = train_test_split(
         X, y, test_size=0.2, random_state=42)
 
-    # train: no zero nights, no zero adults, no 5400 outlier, no missing children
+    # Match src/preprocessing/regpreprocessingrep.py (final version):
+    # Children missing -> 0 (fill, do not drop), Adults == 0 dropped in
+    # BOTH train and test, zero-night rows dropped in both, 5400 outlier
+    # dropped in train only. This gives train 42,256 / test 10,567,
+    # exactly the REGpreprocessingReport files.
     outlier = ((X_train["ReservedRoomType"].astype(str).str.strip() == "A")
                & (y_train == 5400))
     keep = (((X_train["StaysInWeekendNights"] + X_train["StaysInWeekNights"]) > 0)
-            & (X_train["Adults"] > 0) & ~outlier & X_train["Children"].notna())
+            & (X_train["Adults"] > 0) & ~outlier)
     X_train, y_train = X_train[keep], y_train[keep]
 
-    # test: only zero-night rows are removed
-    keep = (X_test["StaysInWeekendNights"] + X_test["StaysInWeekNights"]) > 0
+    # test: zero-night rows and zero-adult rows are removed
+    keep = (((X_test["StaysInWeekendNights"] + X_test["StaysInWeekNights"]) > 0)
+            & (X_test["Adults"] > 0))
     X_test, y_test = X_test[keep], y_test[keep]
     return X_train, X_test, y_train, y_test

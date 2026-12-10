@@ -38,7 +38,7 @@ def model_error():
 
 
 def predict_adr(booking):
-    """booking: dict with the 18 raw columns. Returns {"adr": ...}."""
+    """booking: dict with the 19 raw columns. Returns {"adr": ...}."""
     missing = [c for c in RAW_COLUMNS if c not in booking]
     if missing:
         raise ValueError(f"Missing booking fields: {missing}")
@@ -46,6 +46,8 @@ def predict_adr(booking):
         raise ValueError("A booking needs at least 1 adult.")
     if booking["StaysInWeekendNights"] + booking["StaysInWeekNights"] < 1:
         raise ValueError("A booking needs at least 1 night (weekend + week nights).")
+    # The two columns above are StaysInWeekendNights + StaysInWeekNights
+    # (weekend + week), not weekend twice.
     if booking["ArrivalDateMonth"] not in MONTHS:
         raise ValueError(f"Unknown month: {booking['ArrivalDateMonth']}")
 
