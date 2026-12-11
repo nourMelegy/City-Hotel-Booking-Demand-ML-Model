@@ -1,0 +1,41 @@
+{
+  "model": "KMeans",
+  "features": [
+    "ADR",
+    "TotalOfSpecialRequests",
+    "LeadTime_log",
+    "TotalGuests",
+    "TotalNights"
+  ],
+  "search_space": {
+    "k": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "init": "k-means++",
+    "n_init": 10,
+    "max_iter": 500,
+    "seeds": [
+      0,
+      1,
+      2
+    ]
+  },
+  "rule": "every cluster >= 2%, stability >= 0.90, k >= 2; best mean rank of silhouette, Davies-Bouldin, Calinski-Harabasz",
+  "best": {
+    "k": 5,
+    "silhouette": 0.24432098605248423,
+    "davies_bouldin": 1.294691843565871,
+    "calinski_harabasz": 12490.073676470065,
+    "min_share": 0.06941341311016018,
+    "stability": 0.9991842131261593,
+    "fit_s": 0.28680141766866046
+  }
+}

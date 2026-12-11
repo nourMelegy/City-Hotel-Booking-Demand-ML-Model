@@ -1,0 +1,7 @@
+,"baseline (defaults, k=8)","baseline (defaults, k=5)","tuned (k=5, k-means++, n_init=10)"
+silhouette,0.1982,0.2295,0.2443
+davies_bouldin,1.4186,1.3246,1.2947
+calinski_harabasz,10014.6939,12408.6949,12490.0737
+min_share,0.0067,0.0694,0.0694
+stability,0.495,0.5427,0.9992
+fit_s,0.0571,0.0428,0.2868

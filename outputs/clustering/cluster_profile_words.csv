@@ -1,0 +1,6 @@
+cluster,size_%,ADR,TotalOfSpecialRequests,LeadTime_log,TotalGuests,TotalNights
+0,44.7,Low (-0.30),Low (-0.36),High (+0.51),Normal (-0.20),Normal (-0.06)
+1,21.9,Low (-0.31),Low (-0.33),Very low (-1.39),Low (-0.69),Low (-0.61)
+2,12.7,Very high (+1.52),Normal (-0.05),Normal (+0.15),Very high (+1.68),Normal (-0.05)
+3,13.7,Normal (+0.15),Very high (+1.84),Normal (+0.22),Normal (+0.21),Normal (+0.02)
+4,6.9,Normal (-0.15),Normal (-0.18),High (+0.42),Normal (-0.03),Very high (+2.37)
