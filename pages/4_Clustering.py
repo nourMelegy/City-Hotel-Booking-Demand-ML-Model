@@ -23,7 +23,6 @@ from pathlib import Path
 
 import pandas as pd
 import streamlit as st
-import streamlit.components.v1 as components
 
 # Project root is the parent of pages/, so this file does not depend
 # on src/classification (which needs xgboost) or on any other page.
@@ -71,7 +70,7 @@ def read_json(name):
 def show_image(name, caption=None):
     path = KMEANS_DIR / name
     if path.exists():
-        st.image(str(path), caption=caption, use_container_width=True)
+        st.image(str(path), caption=caption, width="stretch")
     else:
         st.warning(f"Figure not found: outputs/clustering/kmeans/{name}")
 
@@ -84,7 +83,7 @@ def show_table(title, name, note=None):
     if table is None:
         st.warning(f"File not found: outputs/clustering/kmeans/{name}")
         return None
-    st.dataframe(table, use_container_width=True)
+    st.dataframe(table, width="stretch")
     return table
 
 
@@ -164,7 +163,7 @@ if grid is not None:
     # Mark the chosen k in the table itself (no DataFrame.style, so
     # the page does not need jinja2).
     grid.insert(0, "chosen", ["<-- chosen" if int(k) == K else "" for k in grid["k"]])
-    st.dataframe(grid, use_container_width=True)
+    st.dataframe(grid, width="stretch")
 
     st.subheader("Silhouette by k")
     st.bar_chart(grid.set_index("k")["silhouette"])
@@ -179,7 +178,7 @@ if baseline is not None:
         "Defaults vs the tuned k = 5 model. The tuned model has the "
         "best silhouette and Davies-Bouldin, and stability close to 1.0."
     )
-    st.dataframe(baseline, use_container_width=True)
+    st.dataframe(baseline, width="stretch")
 
 # ------------------------------------------------------------------
 # Feature-removal experiment (PCA collage)
@@ -197,7 +196,7 @@ st.caption(
 show_image(
     "feature_removal_pca_collage.png",
     "Feature-removal experiment: K-Means with different features removed, 2D PCA.",
-)    
+)
 
 # ------------------------------------------------------------------
 # 3) Cluster sizes
@@ -209,7 +208,7 @@ if labels is not None:
     )
     sizes["share_%"] = (sizes["bookings"] / len(labels) * 100).round(1)
     sizes.index.name = "cluster"
-    st.dataframe(sizes, use_container_width=True)
+    st.dataframe(sizes, width="stretch")
     st.bar_chart(sizes["bookings"])
 else:
     st.warning("File not found: outputs/clustering/kmeans/kmeans_clusters.csv")
@@ -240,7 +239,7 @@ if real_path.exists():
     real = pd.read_csv(real_path, header=[0, 1], index_col=0)
     real.columns = [f"{a} ({b})" for a, b in real.columns]
     real.index.name = "cluster"
-    st.dataframe(real, use_container_width=True)
+    st.dataframe(real, width="stretch")
 else:
     st.warning(
         "File not found: outputs/clustering/kmeans/cluster_profile_real_units.csv"
@@ -314,7 +313,7 @@ html_path = KMEANS_DIR / "pca3d_interactive.html"
 if html_path.exists():
     st.subheader("Interactive 3D PCA - drag to rotate")
     with open(html_path, encoding="utf-8") as f:
-        components.html(f.read(), height=750, scrolling=True)
+        st.iframe(f.read(), height=750)
 else:
     st.warning(
         "File not found: outputs/clustering/kmeans/pca3d_interactive.html"
@@ -429,7 +428,7 @@ if submitted:
                 if words is not None and assigned in words["cluster"].tolist():
                     st.write("Profile (standardised units):")
                     st.dataframe(
-                        words[words["cluster"] == assigned], use_container_width=True
+                        words[words["cluster"] == assigned], width="stretch"
                     )
                 cancel_table = read_csv("validation_cancellation.csv")
                 if cancel_table is not None:

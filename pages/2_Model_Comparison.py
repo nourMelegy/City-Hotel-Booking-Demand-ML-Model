@@ -155,7 +155,7 @@ REG = "regression"   # folder inside outputs/
 def show_pic(container, name):
     p = OUTPUTS / REG / name
     if p.exists():
-        container.image(str(p), use_container_width=True)
+        container.image(str(p), width="stretch")
     else:
         container.info(f"{name} was not generated.")
 
