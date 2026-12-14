@@ -182,6 +182,24 @@ if baseline is not None:
     st.dataframe(baseline, use_container_width=True)
 
 # ------------------------------------------------------------------
+# Feature-removal experiment (PCA collage)
+# ------------------------------------------------------------------
+st.subheader("Feature-removal experiment")
+st.caption(
+    "K-Means was refitted with different features removed, and each run "
+    "is drawn in 2D PCA. Each panel title shows which features were "
+    "removed and the k found for that run. The panel "
+    "'minus_PreviousCancellations: k=5' is the chosen model. "
+    "Cluster numbers inside this figure do not match the cluster numbers "
+    "in the tables on this page, because each run was fitted separately. "
+    "Compare clusters by their size share instead."
+)
+show_image(
+    "feature_removal_pca_collage.png",
+    "Feature-removal experiment: K-Means with different features removed, 2D PCA.",
+)    
+
+# ------------------------------------------------------------------
 # 3) Cluster sizes
 # ------------------------------------------------------------------
 st.subheader("Cluster sizes")
