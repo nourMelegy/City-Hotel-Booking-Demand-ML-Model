@@ -7,3 +7,7 @@ artifacts/*
 !artifacts/.gitkeep
 *.pkl
 *.joblib
+# Trained artifacts shared with the team (small files, needed by the Streamlit app)
+!artifacts/regression_pipeline.joblib
+!artifacts/regression_inputs.json
+!artifacts/clustering_kmeans.joblib
