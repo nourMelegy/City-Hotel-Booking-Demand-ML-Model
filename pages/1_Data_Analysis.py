@@ -133,7 +133,6 @@ st.dataframe(df.describe().T, use_container_width=True)
 st.caption("df.describe()")
 
 
-# ---------- 5. Duplicates ----------
 st.header("5. Duplicate rows")
 n_dup = int(df.duplicated().sum())
 d1, d2 = st.columns(2)
@@ -145,7 +144,6 @@ st.caption(
     "same record cannot appear in both train and test."
 )
 
-# ---------- 6. Unusual values ----------
 st.header("6. Invalid or unusual values")
 guests = df["Adults"] + df["Children"].fillna(0) + df["Babies"]
 nights = df["StaysInWeekendNights"] + df["StaysInWeekNights"]
@@ -170,7 +168,7 @@ unusual_df = pd.DataFrame(
 )
 st.dataframe(unusual_df, use_container_width=True, hide_index=True)
 
-# ---------- 7. Category cardinality ----------
+
 st.header("7. Categorical columns")
 cat_cols = list(df.select_dtypes(include=["object", "string"]).columns) + [
     c for c in ID_COLUMNS if c in df.columns
@@ -192,7 +190,7 @@ st.caption(
     "Agent and Company cannot be one-hot encoded naively."
 )
 
-# ---------- 8. Skewness and outliers ----------
+
 st.header("8. Skewness and outliers")
 num = df.select_dtypes("number").drop(
     columns=["IsCanceled", "IsRepeatedGuest"] + ID_COLUMNS, errors="ignore"
@@ -228,7 +226,6 @@ show_fig(fig_s)
 
 
 
-# ---------- 9. Guests and length of stay ----------
 st.header("9. Guests and length of stay")
 
 nights = df["StaysInWeekendNights"] + df["StaysInWeekNights"]
@@ -260,7 +257,7 @@ with c2:
     show_fig(fig_a)
     st.caption(f"Most bookings are for {int(adults.idxmax())} adult(s).")
 
-# ---------- 10. Category breakdowns ----------
+
 st.header("10. Category breakdowns")
 st.write("Share of bookings in each category (top 8 shown).")
 
@@ -294,7 +291,7 @@ for i in range(0, len(share_columns), 2):
 
 
 
-# ---------- 11. Plots ----------
+
 st.header("11. Cancellation plots")
 
 #Plot 1: how many bookings were canceled
