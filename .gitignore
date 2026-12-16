@@ -3,11 +3,21 @@ __pycache__/
 .venv/
 .ipynb_checkpoints/
 .vscode/
-artifacts/*
-!artifacts/.gitkeep
-*.pkl
-*.joblib
-# Trained artifacts shared with the team (small files, needed by the Streamlit app)
-!artifacts/regression_pipeline.joblib
-!artifacts/regression_inputs.json
-!artifacts/clustering_kmeans.joblib
+tests/
+# !artifacts/.gitkeep
+# *.pkl
+# *.joblib
+# # Trained artifacts shared with the team (small files, needed by the Streamlit app)
+# !artifacts/regression_pipeline.joblib
+# !artifacts/regression_inputs.json
+# !artifacts/clustering_kmeans.joblib
+# !artifacts/artifacts/classification_ensemble_extra_trees.joblib
+# artifacts/classification_ensemble_meta.json
+# artifacts/classification_ensemble_random_forest.joblib
+# artifacts/classification_ensemble_xgboost.joblib
+# artifacts/classification_mlp_meta.json
+# artifacts/classification_mlp.joblib
+# artifacts/classification_random_forest_meta.json
+# artifacts/classification_random_forest.joblib
+# artifacts/classification_xgboost_meta.json
+# artifacts/classification_xgboost.joblib

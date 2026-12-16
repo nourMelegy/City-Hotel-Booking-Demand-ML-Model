@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-#Path to data/H2.csv, built from this file's location
+# Path to data/H2.csv, built from this file's location
 DATA_PATH = Path(__file__).resolve().parent.parent / "data" / "H2.csv"
 
 # Numeric-looking columns that are really IDs (not quantities)
@@ -17,9 +17,11 @@ MONTH_ORDER = [
 ]
 
 
+# @st.cache_data is a Streamlit decorator
+# A decorator modifies how a function behaves
+# Here, Streamlit caches the result of load_data()
 @st.cache_data
-def load_data():
-    """Read the CSV once. Streamlit remembers the result (cache)."""
+def load_data_app():
     return pd.read_csv(DATA_PATH)
 
 
@@ -52,10 +54,9 @@ def rate_bar(column, title, order=None, figsize=(6, 3)):
 st.title("Data Analysis")
 st.write("A first look at the City Hotel dataset.")
 
-df = load_data()
+df = load_data_app()
 
-# ---------- 1. Basic info ----------
-st.header("1. Basic information")
+st.header("**1. Basic information**")
 
 c1, c2, c3 = st.columns(3)
 c1.metric("Rows", f"{df.shape[0]:,}")
@@ -64,17 +65,19 @@ c3.metric("Cancellation rate", f"{df['IsCanceled'].mean():.1%}")
 
 st.subheader("First 10 rows")
 st.dataframe(df.head(10), use_container_width=True)
+st.caption("df.head(10)")
 
-# ---------- 2. Column types ----------
-st.header("2. Column types")
+st.header("**2. Column types**")
 types_df = pd.DataFrame(
     {"column": df.columns, "type": df.dtypes.astype(str).values}
 )
 st.dataframe(types_df, use_container_width=True, hide_index=True)
+st.caption("df.dtypes.astype(str).values")
 
-# ---------- 3. Missing values ----------
-st.header("3. Missing values")
+st.header("**3. Missing values**")
 missing = df.isna().sum()
+# missing > 0: keeps only columns that contain missing values.
+# .sort_values(ascending=False): sorts them from the highest number of missing values to the lowest.
 missing = missing[missing > 0].sort_values(ascending=False)
 
 if missing.empty:
@@ -92,10 +95,13 @@ else:
         "The text NULL in the file is read as missing. For Agent and Company "
         "it means 'no agent' or 'no company'."
     )
+    st.caption("df.isna().sum()")
 
-# ---------- 4. Summary statistics ----------
+
 st.header("4. Summary statistics")
 st.dataframe(df.describe().T, use_container_width=True)
+st.caption("df.describe()")
+
 
 # ---------- 5. Duplicates ----------
 st.header("5. Duplicate rows")
@@ -261,11 +267,12 @@ for i in range(0, len(share_columns), 2):
 # ---------- 11. Plots ----------
 st.header("11. Cancellation plots")
 
-# Plot 1: how many bookings were canceled
+#Plot 1: how many bookings were canceled
 st.subheader("Canceled vs not canceled")
 counts = df["IsCanceled"].value_counts().sort_index()
-fig1, ax1 = plt.subplots(figsize=(4, 2.5))
-ax1.bar(["Not canceled (0)", "Canceled (1)"], counts.values,
+fig1, ax1 = plt.subplots(figsize=(4, 3))
+ax1.bar(["Not canceled (0)", "Canceled (1)"], 
+        counts.values,
         color=["#4C72B0", "#C44E52"])
 ax1.set_ylabel("Number of bookings")
 for i, v in enumerate(counts.values):

@@ -42,8 +42,8 @@ st.markdown(
     """
     - **Data Analysis**: shows the dataset, missing values and plots.
     - **Model Comparison**: baseline vs tuned results, best settings,
-      confusion matrix, ROC / PR curves, and clustering results.
-    - **Predict**: enter a booking and get an ADR prediction and a
+      confusion matrix, matrix curves, and clustering results.
+    - **Predict**: Enter a booking and get an ADR prediction and a
       cancellation prediction.
 
     Use the **menu on the left** to move between pages.
@@ -65,10 +65,7 @@ st.markdown(
     """
 )
 
-st.info(
-    "Models are loaded from saved files in the `artifacts/` folder. "
-)
-
+# helper function
 def highlight_best_model(df, metric):
     if metric not in df.columns:
         return df
@@ -76,9 +73,9 @@ def highlight_best_model(df, metric):
     # Find the row with the highest value in the selected metric
     best_index = df[metric].idxmax()
 
-    def bold_best(row):
+    def highlight_row(row):
         if row.name == best_index:
-            return ["font-weight: bold"] * len(row)
+            return ["background-color: #fcf8d7; color: black; font-weight: bold"] * len(row)
         return [""] * len(row)
-
-    return df.style.apply(bold_best, axis=1)
+    
+    return df.style.apply(highlight_row, axis=1)

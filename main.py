@@ -1,9 +1,7 @@
-"""Command line app.  Examples:
+"""Command line:
     python main.py tune     --task classification --model random_forest
     python main.py train    --task classification --model ensemble
     python main.py evaluate --task classification --model all
-    python main.py predict  --task classification --json tests/classification_Test1.json
-    python main.py results  --task classification
 """
 import argparse
 
@@ -36,9 +34,6 @@ def run_classification(args):
     elif args.command == "predict":
         from src.inference.classification_predict import run_predict
         run_predict(model, args.json)
-    elif args.command == "results":
-        from src.classification.evaluate import show_results
-        show_results()
 
 
 # other tasks plug in here (teammates add their own function)
@@ -47,17 +42,15 @@ HANDLERS = {"classification": run_classification}
 
 def main():
     parser = argparse.ArgumentParser(
-        description="City Hotel ML model: tune/train/evaluate/predict")
+        description="City Hotel ML model: tune/train/evaluate")
     parser.add_argument("command", choices=[
-                        "tune", "train", "evaluate", "predict", "results"])
+                        "tune", "train", "evaluate"])
     parser.add_argument("--task", default="classification",
                         choices=["classification", "regression", "clustering"])
     parser.add_argument("--model", choices=MODEL_CHOICES + ["all"],
                         help="model name (evaluate also accepts 'all')")
     parser.add_argument("--n-iter", type=int,
                         help="tune only: number of random settings to try")
-    parser.add_argument(
-        "--json", help="predict only: path of a JSON file with the booking details")
     args = parser.parse_args()
 
     if args.model == "all" and args.command != "evaluate":
@@ -68,5 +61,5 @@ def main():
     handler(args)
 
 
-if __name__ == "__main__":      # needed on Windows because n_jobs=-1 starts new processes
+if __name__ == "__main__":  # needed on Windows because n_jobs=-1 starts new processes
     main()

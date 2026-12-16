@@ -20,9 +20,6 @@ tab_class, tab_reg = st.tabs(
     ["IsCanceled?-Classification", "ADR-Regression"])
 
 
-# ---------------- regression tab ----------------
-
-
 def regression_tab():
     st.subheader("What ADR (average daily rate) will this booking have?")
     st.write("Fill in the booking details known when the booking is made.")
@@ -131,34 +128,41 @@ def regression_tab():
 with tab_reg:
     regression_tab()
 
-# ---------------- classification tab ----------------
+# classification tab
 with tab_class:
     st.subheader("Will this booking be canceled?")
     st.write("Fill in the booking details known when the booking is made.")
 
-    # the agent list comes from the saved model, so we only offer agents it knows
-    # only offer models that were trained (their .joblib file exists)
+    #  .joblib file / Gets the names of models that have saved artifacts
     trained = trained_models()
     if not trained:
-        st.error("No trained model found. Run: "
-                 "python main.py train --task classification --model ensemble")
+        st.error("No trained model found.")
         st.stop()
 
-    default_i = trained.index(
-        DEPLOYED_MODEL) if DEPLOYED_MODEL in trained else 0
-    model_key = st.selectbox(
-        "Model", trained, index=default_i, format_func=model_label)
-    
-    _, meta = _load(model_key)
-    agents = meta["known_agents"]
-    agent_default = agents.index("9") if "9" in agents else 0
+    if DEPLOYED_MODEL in trained:
+        default_i = trained.index(DEPLOYED_MODEL)
+    else:
+        default_i = 0
 
+    model_key = st.selectbox(
+        "Model",
+        trained,
+        index=default_i,
+        format_func=model_label,
+    )
+
+    #Load model metadata
+    _, meta = _load(model_key)
+
+    #Define categories
     months = ["January", "February", "March", "April", "May", "June", "July",
               "August", "September", "October", "November", "December"]
     countries = ["PRT", "GBR", "FRA", "ESP", "DEU", "ITA", "IRL", "BEL", "BRA",
                  "NLD", "USA", "CHE", "AUT", "CHN", "Other"]
 
+    #Create the classification form
     with st.form("booking_form"):
+        
         # two columns so the form is not too long
         col1, col2 = st.columns(2)
 
@@ -185,7 +189,7 @@ with tab_class:
                 "Deposit type", ["No Deposit", "Non Refund", "Refundable"])
             customer_type = st.selectbox(
                 "Customer type", ["Transient", "Transient-Party", "Contract", "Group"])
-            agent = st.selectbox("Agent ID", agents, index=agent_default)
+            agent = st.number_input("Agent ID", min_value=0, value=9, step=1)
             has_company = st.checkbox("Booked through a company")
             prev_not_canceled = st.number_input(
                 "Previous bookings the guest did NOT cancel", 0, 100, 0)
@@ -227,4 +231,3 @@ with tab_class:
                 f"Model: {result['model']} | decision threshold: {result['threshold']:.2f}")
             for note in result["notes"]:
                 st.warning(note)
-

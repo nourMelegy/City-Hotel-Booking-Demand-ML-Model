@@ -27,5 +27,5 @@
     "learning_rate": 0.1
   },
   "best_cv_pr_auc": 0.7488477828713341,
-  "tune_time_sec": 137.73532891273499
+  "tune_time_sec": 56.23689532279968
 }
