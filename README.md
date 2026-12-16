@@ -2,13 +2,15 @@
 GitHub: https://github.com/nourMelegy/City-Hotel-Booking-Demand-ML-Model
 
 ## Setup
+```bash
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
 python download_models.py
-streamlit run main.py
-
+streamlit run app.py
+```
 or
+```bash
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
@@ -19,6 +21,7 @@ python main.py train --task classification --model ensemble
 3. Verify the artifacts
 dir artifacts
 4. streamlit run app.py
+```
 
 ## Classification: predicting IsCanceled
 
