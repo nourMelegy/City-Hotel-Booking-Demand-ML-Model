@@ -5,6 +5,20 @@ GitHub: https://github.com/nourMelegy/City-Hotel-Booking-Demand-ML-Model
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
+python download_models.py
+streamlit run main.py
+
+or
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+1. Train the individual classification models
+python main.py train --task classification --model all
+2. Train the ensemble
+python main.py train --task classification --model ensemble
+3. Verify the artifacts
+dir artifacts
+4. streamlit run app.py
 
 ## Classification: predicting IsCanceled
 
@@ -69,8 +83,6 @@ pip install -r requirements.txt
 python main.py tune     --task classification --model random_forest
 python main.py train    --task classification --model random_forest
 python main.py evaluate --task classification --model all
-python main.py results  --task classification
-python main.py predict  --task classification --json classification_Test1.json
 ```
 Trained models are saved in `artifacts/`. They are **not** in the ZIP
 (project rule). 

@@ -1,0 +1,22 @@
+# 1. Tune individual models
+python main.py tune --task classification --model random_forest
+
+python main.py tune --task classification --model xgboost
+
+python main.py tune --task classification --model mlp
+
+# 2. Train individual models
+python main.py train --task classification --model random_forest
+
+python main.py train --task classification --model xgboost
+
+python main.py train --task classification --model mlp
+
+# 3. Train the ensemble
+python main.py train --task classification --model ensemble
+
+# 4. Evaluate all saved models
+python main.py evaluate --task classification --model all
+
+# 5. Display previously saved results
+python main.py results --task classification
