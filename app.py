@@ -66,6 +66,8 @@ st.markdown(
 )
 
 # helper function
+
+
 def highlight_best_model(df, metric):
     if metric not in df.columns:
         return df
@@ -77,5 +79,5 @@ def highlight_best_model(df, metric):
         if row.name == best_index:
             return ["background-color: #fcf8d7; color: black; font-weight: bold"] * len(row)
         return [""] * len(row)
-    
+
     return df.style.apply(highlight_row, axis=1)
