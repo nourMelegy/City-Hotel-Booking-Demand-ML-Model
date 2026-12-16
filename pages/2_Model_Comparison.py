@@ -6,7 +6,7 @@ import pandas as pd
 import streamlit as st
 from sklearn.metrics import precision_recall_curve, roc_curve
 
-from App import highlight_best_model
+from app import highlight_best_model
 from src.classification.common import DEPLOYED_MODEL, MODELS, OUTPUTS, load_data
 from src.classification.evaluate import load_artifact, model_label, trained_models
 from src.classification.ensemble import load_ensemble, ensemble_predict_proba
