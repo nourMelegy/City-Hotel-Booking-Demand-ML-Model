@@ -4,7 +4,8 @@ __pycache__/
 .ipynb_checkpoints/
 .vscode/
 tests/
-# !artifacts/.gitkeep
+# Large trained classification models
+artifacts/*.joblib
 # *.pkl
 # *.joblib
 # # Trained artifacts shared with the team (small files, needed by the Streamlit app)

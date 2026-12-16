@@ -9,3 +9,4 @@ joblib==1.6.0
 pyyaml==6.0.4
 ipykernel==7.4.0
 streamlit==1.68.0
+gdown

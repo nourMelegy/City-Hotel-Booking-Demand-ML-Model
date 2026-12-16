@@ -1,0 +1,15 @@
+pip install -r requirements.txt
+
+python download_models.py
+
+streamlit run main.py
+
+OR
+
+python main.py train --task classification --model all
+
+python main.py train --task classification --model ensemble
+
+dir artifacts
+
+streamlit run app.py
