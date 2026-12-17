@@ -42,6 +42,9 @@ MODELS = {
     "random_forest": {
         "label": "RandomForest",
         "scale": False,
+        #lambda creates a small anonymous function (a function without a name)
+        #**p allows the function to accept multiple keyword arguments
+        #p = {"n_estimators": 200,"max_depth": 20, "min_samples_leaf": 1}
         "make": lambda **p: RandomForestClassifier(random_state=SEED, n_jobs=-1, **p),
         # Initial/best settings
         # Number of decision trees, Maximum depth of each decision tree, Minimum number of training samples required in a leaf node
@@ -107,7 +110,7 @@ def load_data():
 # encoding for agent la kolo
 def make_pipe(estimator, scale=False):
 
-    # ColumnTransformer: It allows you to apply different preprocessing operations to different columns.
+    # ColumnTransformer: It allows you to apply different preprocessing operations to different column
     # - Apply TargetEncoder to Agent.
     # - Leave all other columns unchanged.
     encoder = ColumnTransformer(
