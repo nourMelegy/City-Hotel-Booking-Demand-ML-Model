@@ -299,10 +299,7 @@ show_image(
 # 7) Figures - PCA
 # ------------------------------------------------------------------
 st.subheader("Clusters in 2D and 3D (PCA)")
-st.caption(
-    "PCA is only used here to draw the clusters. It is not part of the "
-    "K-Means model. The plots show a fixed sample of 10,000 bookings."
-)
+
 c1, c2 = st.columns(2)
 with c1:
     show_image("pca2d.png", "K-Means, k = 5 - 2D PCA")
@@ -324,19 +321,6 @@ else:
 # ------------------------------------------------------------------
 st.divider()
 st.subheader("Assign a new booking to a cluster")
-st.write(
-    "Enter a booking below. The page loads the saved K-Means model "
-    "from `artifacts/clustering_kmeans.joblib` and uses the teammate's "
-    "`predict()` function, with no retraining. It only needs the same "
-    "8 raw values the pipeline uses to build the 5 features: ADR, "
-    "TotalOfSpecialRequests, LeadTime, Adults, Children, Babies, "
-    "weekend nights and week nights."
-)
-st.caption(
-    "TotalGuests = Adults + Children + Babies. "
-    "TotalNights = weekend nights + week nights. "
-    "LeadTime_log = log(1 + LeadTime in days)."
-)
 
 CLUSTER_DESCRIPTIONS = {
     0: "The biggest group: ADR about 99, 2 guests, 3 nights, booked about 105 days ahead. Cancellation 35.8%.",
@@ -440,9 +424,4 @@ if submitted:
                             f"({int(row['bookings'].iloc[0]):,} bookings in the cluster)"
                         )
 
-st.caption(
-    "Source: outputs/clustering/kmeans/, produced by "
-    "src/clustering/clustering_kmeans_pipeline.py on H2.csv. "
-    "Saved model: artifacts/clustering_kmeans.joblib, created by running "
-    "the v2 pipeline. K-Means only - other clustering models are still being edited."
-)
+
