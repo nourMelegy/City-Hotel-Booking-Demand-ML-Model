@@ -1,0 +1,6 @@
+,ADR,ADR,TotalGuests,TotalGuests,TotalNights,TotalNights,LeadTime_days,LeadTime_days,TotalOfSpecialRequests,TotalOfSpecialRequests
+,mean,median,mean,median,mean,median,mean,median,mean,median
+cluster,,,,,,,,,,
+cluster 0,112.3,106.2,2.1,2.0,3.7,3.0,110.4,90.0,0.7,1.0
+cluster 1,115.7,107.1,1.8,2.0,2.0,2.0,10.4,7.0,0.7,0.0
+ALL bookings,111.8,106.0,2.0,2.0,3.2,3.0,77.9,51.0,0.7,1.0
