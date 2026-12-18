@@ -257,6 +257,42 @@ The metadata contains the ensemble weights, optimized threshold, feature columns
 
 Model artifacts are not included in the project ZIP. They can either be downloaded using `download_models.py` or generated locally by running the training commands.
 
+
+### Regression Artifact
+
+Generate the final Regression pipeline and the Streamlit input specification:
+
+```powershell
+python -m src.regression.build_pipeline
+```
+
+This creates:
+
+- `artifacts/regression_pipeline.joblib`
+- `artifacts/regression_inputs.json`
+
+### K-Means Clustering Artifact
+
+Generate the K-Means clustering outputs and saved model:
+
+```powershell
+python src/clustering/clustering_kmeans_pipeline.py data/H2.csv
+```
+
+This creates:
+
+- `artifacts/clustering_kmeans.joblib`
+- Clustering result tables and figures in `outputs/clustering/kmeans/`
+
+### Verify the Local Artifacts
+
+```powershell
+Get-ChildItem artifacts
+```
+
+The local `artifacts/` folder must contain `regression_pipeline.joblib`, `regression_inputs.json`, and `clustering_kmeans.joblib` before launching the application for final inference.
+
+
 ## Team and  MS 2 contributions
 
 | Member | Part |
@@ -267,3 +303,6 @@ Model artifacts are not included in the project ZIP. They can either be download
 | Nour Mostafa | Regression Preprocessing |
 | Heba Hassan | Clustering Models |
 | Malak Moustafa | Clustering Preprocessing |
+
+
+
