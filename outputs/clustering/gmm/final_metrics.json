@@ -1,0 +1,15 @@
+{
+  "k": 2,
+  "covariance_type": "diag",
+  "clustered": 51577,
+  "removed": 1237,
+  "lowest_price_removed": 716,
+  "outliers_removed": 521,
+  "removed_cancel_rate_%": 17.7,
+  "tree_accuracy_%": 96.7,
+  "ari_with_kmeans": 0.293,
+  "silhouette": 0.2773759817752868,
+  "davies_bouldin": 1.385597057712297,
+  "calinski_harabasz": 19705.327455803275,
+  "less_than_60%_sure_%": 6.776276247164434
+}
