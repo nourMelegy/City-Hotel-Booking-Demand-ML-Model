@@ -92,13 +92,13 @@ Trained models are saved in `artifacts/`. They are **not** in the ZIP
 Run `tune` and `train` once to create them before `predict`.
 
 
-## Team and  MS 1 contributions
+## Team and  MS 2 contributions
 
 | Member | Part |
 |---|---|
-| Natalie David | Classification Model |
-| Doaa Shaker | Regression Model |
-| Laila Tarek | Regression Preprocessing |
+| Natalie David | Classification Models |
+| Doaa Shaker | Regression Models |
+| Laila Tarek | Classification Preprocessing |
 | Nour Mostafa | Regression Preprocessing |
-| Heba Hassan | Clustering |
+| Heba Hassan | Clustering Models |
 | Malak Moustafa | Clustering Preprocessing |
