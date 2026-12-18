@@ -152,6 +152,34 @@ if "ari_with_kmeans" in metrics:
         "(1 = identical clusters, 0 = no more than random)."
     )
 
+
+st.subheader("Interpretation of each cluster")
+
+st.info(
+    "**Cluster 0 (25.8%)**\n\n"
+    "short trips booked a few days before arrival, mostly by one person: Lead time Very low (median 6 vs 51 days), shorter stays (median 2 nights), fewer guests (median 1), price and requests Low."
+)
+
+st.info(
+    "**Cluster 1 (7.3%)**\n\n"
+    "stays of about a week planned months in advance: Nights Very high (median 7 vs 3), Lead time High (median 95 days), price, guests and requests Normal."
+)
+
+st.info(
+    "**Cluster 2 (45.4%)**\n\n"
+    "ordinary bookings for two people, about 3 nights, made months ahead: no Very high or Very low value, Lead time High (median 86 vs 51 days), requests Low."
+)
+
+st.info(
+    "**Cluster 3 (7.2%)**\n\n"
+    "larger groups paying a much higher price per night: Guests Very high (median 3 vs 2), Price Very high (median ADR 190.0 vs 106.0), lead time, nights and requests Normal."
+)
+
+st.info(
+    "**Cluster 4 (14.3%)**\n\n"
+    "ordinary bookings by guests who ask for specific things: Requests Very high (median 2 vs 1), guests slightly higher (mean 2.2 vs 2.0), lead time, price and nights Normal."
+)
+
 # ------------------------------------------------------------------
 # 6) Validation - cancellation by cluster
 # ------------------------------------------------------------------

@@ -168,6 +168,20 @@ if metrics.get("ari_with_kmeans") is not None:
         f"Agreement with K-Means (ARI): **{metrics['ari_with_kmeans']:.3f}** "
         "(1 = identical clusters, 0 = no more than random)."
     )
+    # ------------------------------------------------------------------
+# Interpretation of each cluster
+# ------------------------------------------------------------------
+st.subheader("Interpretation of each cluster")
+
+st.info(
+    "**Cluster 0 (68.2%)**\n\n"
+    " bookings made well in advance: Lead time High (median 90 vs 51 days),Slightly longer stays (mean 3.7 vs 3.2 nights), Price, guests and requests Normal."
+)
+
+st.info(
+    "**Cluster 1 (31.8%)**\n\n"
+    " bookings made shortly before arrival: Lead time Very low (median 7 days),Shorter stays (median 2 nights), Price, guests and requests Normal."
+)
 
 # ------------------------------------------------------------------
 # 5) Validation - cancellation by cluster

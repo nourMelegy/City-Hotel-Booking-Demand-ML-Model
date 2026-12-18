@@ -191,6 +191,19 @@ elif hier_labels is not None and KMEANS_FILE.exists():
 elif hier_labels is not None:
     st.warning("File not found: outputs/clustering/kmeans/kmeans_clusters.csv")
 
+    
+st.subheader("Interpretation of each cluster")
+
+st.info(
+    "**Cluster 0 (49.1%)**\n\n"
+    "smaller, cheaper bookings, mostly without special requests: Requests Low (median 0 vs 1), Price Low (median ADR 92.6 vs 106.0), Guests Low (mean 1.6 vs 2.0), lead time and nights Normal."
+)
+
+st.info(
+    "**Cluster 1 (50.9%)**\n\n"
+    "larger, more expensive bookings that usually include a special request: Requests High (median 1), Price High (median ADR 120.7 vs 106.0), Guests High (mean 2.4 vs 2.0), lead time and nights Normal."
+)
+
 # ------------------------------------------------------------------
 # 6) Validation - cancellation by cluster
 # ------------------------------------------------------------------
