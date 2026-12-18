@@ -257,14 +257,13 @@ The metadata contains the ensemble weights, optimized threshold, feature columns
 
 Model artifacts are not included in the project ZIP. They can either be downloaded using `download_models.py` or generated locally by running the training commands.
 
-**Important:** To use the final deployed model, make sure the ensemble artifacts have been generated or downloaded before launching the prediction application.
-## Team and  MS 1 contributions
+## Team and  MS 2 contributions
 
 | Member | Part |
 |---|---|
 | Natalie David | Classification Models |
-| Laila Tarek | Classification Preprocessing |
 | Doaa Shaker | Regression Models |
+| Laila Tarek | Classification Preprocessing |
 | Nour Mostafa | Regression Preprocessing |
 | Heba Hassan | Clustering Models |
 | Malak Moustafa | Clustering Preprocessing |

@@ -1,0 +1,19 @@
+{
+  "linkage": "ward",
+  "metric": "euclidean",
+  "k": 5,
+  "sample_size": 5000,
+  "silhouette": 0.23120234436893153,
+  "davies_bouldin": 1.3424875775848437,
+  "calinski_harabasz": 11731.944616397172,
+  "cophenetic": 0.4636693481581082,
+  "cluster_sizes_%": [
+    25.8,
+    7.3,
+    45.4,
+    7.2,
+    14.3
+  ],
+  "tree_accuracy_%": 87.79425686336384,
+  "ari_with_kmeans": 0.7172572005225966
+}

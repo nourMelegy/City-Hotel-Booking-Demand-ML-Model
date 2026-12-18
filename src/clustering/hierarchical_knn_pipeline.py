@@ -205,6 +205,7 @@ def validate(scaled, val, labels, kmeans_labels):
     plot_tree(tree, feature_names=FEATURES, class_names=[f"cluster {c}" for c in tree.classes_],
               filled=True, rounded=True, impurity=False, proportion=True, fontsize=9)
     plt.title("Decision tree that reproduces the hierarchical (KNN + no sample) clusters (values scaled: 0 = average booking)")
+    plt.savefig(OUT / "decision_tree.png", dpi=150, bbox_inches="tight")
     plt.savefig(OUT / "surrogate_tree_knn.png", dpi=150, bbox_inches="tight")
     plt.close()
 
@@ -226,6 +227,7 @@ def main():
     print(pd.Series(metrics).to_frame("final model"), "\n")
     plot_model(Z, X, labels)
 
+    pd.DataFrame({"row_index": np.arange(len(X)), "cluster": labels}).to_csv(OUT / "hierarchical_clusters.csv", index=False)
     pd.DataFrame({"row_index": np.arange(len(X)), "cluster": labels}).to_csv(OUT / "hierarchical_clusters2.csv", index=False)
     json.dump({"linkage": LINK, "metric": METRIC, "k": K, "final_metrics": metrics},
               open(OUT / "final_metrics.json", "w"), indent=2, default=float)
