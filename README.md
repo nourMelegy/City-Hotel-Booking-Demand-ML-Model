@@ -33,7 +33,79 @@ dir artifacts
 # 4. Launch the application
 streamlit run app.py
 ```
+## Regression: Predicting ADR
 
+### Goal and Prediction
+
+We predict the Average Daily Rate (ADR) of a hotel booking using booking-related features. ADR is a continuous numerical target, so this task is treated as a regression problem.
+
+### Data and Testing Plan
+
+- Training data: `REGpreprocessingReport_train.csv` (42,256 rows).
+- Testing data: `REGpreprocessingReport_test.csv` (10,567 rows).
+- Cross-validation: 5-fold KFold, with shuffling enabled and `random_state=42`.
+- The test set is reserved for final model evaluation.
+- Main selection metric: **RMSE**, with MAE, MSE, and R² used as additional evaluation metrics.
+
+### Models
+
+**1. Baseline Models**
+
+Six regression models were evaluated using their default configurations:
+
+- Linear Regression
+- K-Nearest Neighbors (KNN)
+- Decision Tree
+- Random Forest
+- Hist Gradient Boosting
+- Support Vector Regression (SVR with RBF kernel)
+
+**2. PCA Experiment**
+
+PCA was explored with KNN and Random Forest, retaining 95% of the explained variance. The PCA-based models performed worse than their corresponding models using the original features, so PCA was not included in the final modelling approach.
+
+**3. Hyperparameter Tuning**
+
+GridSearchCV and RandomizedSearchCV were used to optimize the regression models by minimizing cross-validation RMSE.
+
+The tuning experiments covered:
+
+- Linear Regression
+- KNN
+- Decision Tree
+- Random Forest
+- Hist Gradient Boosting
+- SVR
+
+For SVR, RandomizedSearchCV evaluated 8 randomly selected parameter combinations using 3-fold cross-validation. The selected configuration was then evaluated using the original 5-fold cross-validation setup.
+
+**4. Final Model Selection**
+
+Hist Gradient Boosting was selected as the final regression model based on its lowest 5-fold cross-validation RMSE.
+
+### Results
+
+The tuned Hist Gradient Boosting model achieved:
+
+| Metric | Test Result |
+|---|---:|
+| MAE | 9.5718 |
+| MSE | 252.6005 |
+| RMSE | 15.8934 |
+| R² | 0.8543 |
+
+Random Forest achieved a slightly lower test RMSE of 15.6971, but Hist Gradient Boosting had the lowest cross-validation RMSE (16.2888), which was used as the primary model selection criterion.
+
+The regression evaluation outputs include:
+
+- Baseline model comparison results.
+- Hyperparameter tuning results.
+- Baseline versus tuned model comparisons.
+- PCA evaluation results.
+- Final test-set evaluation.
+- Model visualization and error analysis.
+
+  
 ## Classification: Predicting IsCanceled
 
 ### Goal and Prediction Point
@@ -190,9 +262,9 @@ Model artifacts are not included in the project ZIP. They can either be download
 
 | Member | Part |
 |---|---|
-| Natalie David | Classification Model |
-| Doaa Shaker | Regression Model |
-| Laila Tarek | Regression Preprocessing |
+| Natalie David | Classification Models |
+| Laila Tarek | Classification Preprocessing |
+| Doaa Shaker | Regression Models |
 | Nour Mostafa | Regression Preprocessing |
-| Heba Hassan | Clustering |
+| Heba Hassan | Clustering Models |
 | Malak Moustafa | Clustering Preprocessing |
