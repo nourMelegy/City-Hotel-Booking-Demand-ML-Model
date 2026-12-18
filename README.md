@@ -14,25 +14,6 @@ python download_models.py
 streamlit run app.py
 ```
 
-Alternatively, train the models locally:
-
-```bash
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-
-# 1. Train the individual classification models
-python main.py train --task classification --model all
-
-# 2. Train the final ensemble
-python main.py train --task classification --model ensemble
-
-# 3. Verify the generated artifacts
-dir artifacts
-
-# 4. Launch the application
-streamlit run app.py
-```
 ## Regression: Predicting ADR
 
 ### Goal and Prediction
@@ -253,10 +234,20 @@ The ensemble consists of three separately saved pipelines and one metadata file:
 - `classification_ensemble_extra_trees.joblib`
 - `classification_ensemble_meta.json`
 
-The metadata contains the ensemble weights, optimized threshold, feature columns, and other training information.
+Model artifacts are not included in the project ZIP. They can either be downloaded using `download_models.py` 
+or generated locally by running the training commands:
 
-Model artifacts are not included in the project ZIP. They can either be downloaded using `download_models.py` or generated locally by running the training commands.
+```bash
+# 1. Train the individual classification models
+python main.py train --task classification --model all
 
+# 2. Train the final classification ensemble
+python main.py train --task classification --model ensemble
+
+# 3. Verify the generated artifacts
+dir artifacts
+```
+**Note:** The following commands train the classification models only. They do not train the regression or clustering models.
 
 ### Regression Artifact
 
