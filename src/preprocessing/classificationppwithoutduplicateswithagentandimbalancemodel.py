@@ -685,7 +685,7 @@ from sklearn.preprocessing import OneHotEncoder
 
 # 2. Fit the encoder on TRAIN only
 country_encoder = OneHotEncoder(
-    min_frequency=500,                      # lower to ~200 if CHN/BRA get lumped in
+    min_frequency=500,
     handle_unknown="infrequent_if_exist",   # unseen test countries go to the infrequent bucket
     sparse_output=False,
 )
@@ -1068,6 +1068,21 @@ plt.show()
 
 X_train.drop(columns=['ReservedRoomType'], errors='ignore', inplace=True)
 X_test.drop(columns=['ReservedRoomType'], errors='ignore', inplace=True)
+
+import pandas as pd
+
+for name, obj in list(globals().items()):
+  if isinstance(obj, pd.DataFrame) and "ReservedRoomType" in obj.columns:
+    print("Found in:", name)
+
+from sklearn.metrics import mutual_info_score
+
+src = train_dedup
+room = src["ReservedRoomType"].astype(str).str.strip()
+y = src["IsCanceled"]
+
+mi = mutual_info_score(room, y)
+print(f"MI (ReservedRoomType vs IsCanceled): {mi:.5f}")
 
 """AssignedRoomType
 
@@ -2535,3 +2550,11 @@ print(
     " Encoding) ==="
 )
 print(pd.DataFrame(results).round(4).to_string(index=False))
+
+print("Total columns:", X_train.shape[1])
+print("Column names:", X_train.columns.tolist())
+
+# Optional: view columns grouped by dtype
+print("\nBy dtype:")
+print(X_train.dtypes.value_counts())
+print(X_train.dtypes.to_string())

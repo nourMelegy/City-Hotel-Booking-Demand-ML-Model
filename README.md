@@ -291,7 +291,7 @@ The local `artifacts/` folder must contain `regression_pipeline.joblib`, `regres
 | Natalie David | Classification Models |
 | Doaa Shaker | Regression Models |
 | Laila Tarek | Classification Preprocessing |
-| Nour Mostafa | Regression Preprocessing |
+| Nour Mostafa | Regression Preprocessing / Linear Reg / SVR|
 | Heba Hassan | Clustering Models |
 | Malak Moustafa | Clustering Preprocessing |
 
