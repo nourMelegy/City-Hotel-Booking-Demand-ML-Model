@@ -24,12 +24,12 @@
         ]
       },
       "best_params": {
-        "n_neighbors": 5,
+        "n_neighbors": 9,
         "p": 1,
         "weights": "distance"
       },
-      "best_cv_rmse": 20.982633875079745,
-      "cv_rmse_std": 0.3865968669640068
+      "best_cv_rmse": 19.289016198180278,
+      "cv_rmse_std": 0.5150017756282791
     },
     "Decision Tree": {
       "search_method": "GridSearchCV",
@@ -62,8 +62,8 @@
         "min_samples_leaf": 5,
         "min_samples_split": 20
       },
-      "best_cv_rmse": 19.396245985066848,
-      "cv_rmse_std": 0.46354630807528896
+      "best_cv_rmse": 19.395560904136953,
+      "cv_rmse_std": 0.4619072762334797
     },
     "Random Forest": {
       "search_method": "RandomizedSearchCV",
@@ -105,8 +105,8 @@
         "max_features": 0.5,
         "max_depth": 40
       },
-      "best_cv_rmse": 16.301347668220757,
-      "cv_rmse_std": 0.3646620053176402
+      "best_cv_rmse": 16.298228204162648,
+      "cv_rmse_std": 0.36851520080121636
     },
     "Hist Gradient Boosting": {
       "search_method": "RandomizedSearchCV",
